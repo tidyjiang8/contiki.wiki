@@ -29,9 +29,9 @@
 
 入门
 ---------------
-* [[Instant contiki的安装脚本]]
-* [[在Ubuntu 13.04下设置contiki工具链]]
-* [[在Linux架构下设置Contiki工具链]]
+* [[Instant contiki install scripts]]（Instant contiki的安装脚本）
+* [[Setup contiki toolchain in ubuntu 13.04]]（在Ubuntu 13.04下设置contiki工具链）
+* [[Setup Contiki Toolchain in Arch Linux]]（在Linux架构下设置Contiki工具链）
 * [Iot in 5 days online Book](https://github.com/alignan/IPv6-WSN-book), 完全基于Contiki系统，且带有大量例程
 
 编译
