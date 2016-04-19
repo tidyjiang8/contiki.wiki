@@ -1,51 +1,51 @@
 <!-- Non-breaking space in anchor tags required by Safari, when link comes from another page. -->
 
-Welcome to the Contiki wiki! The main sections are available from the table below, or from the sidebar at right, which appears on each page. So explore, you won't get lost. :-)
+欢迎来到Contiki维基！下表列出了主要的章节, 而且每页的右边都有导航栏.所以，开始探索吧，你不会迷失的:-)
 
 <table
   <!-- Must use this literal link syntax to satisfy Safari. -->
   <tr>
-    <td>[Using Contiki](#Using)</td><td>Guides and tips on getting started, configuration, and tuning</td>
+    <td>[使用Contiki](#Using)</td><td>入门配置的指南和技巧</td>
   </tr><tr>
-    <td>[Platforms](#Platforms)</td><td>Guides to specific hardware</td>
+    <td>[Platforms](#Platforms)</td><td>相关硬件的指南</td>
   </tr><tr>
-    <td>[Internals](#Internals)</td><td>Details on Contiki's organization and subsystems</td>
+    <td>[Internals](#Internals)</td><td>Contiki组织结构和子系统的细节</td>
   </tr><tr>
-    <td>[Community](#Community)</td><td>Links to Contiki-related projects and enhancements developed by users</td>
+    <td>[Community](#Community)</td><td>Contiki相关工程和用户开发的附加功能的链接</td>
   </tr><tr>
-    <td>[Help](#wiki-Help)</td><td>Links to resources like the mailing list and issue tracker</td>
+    <td>[Help](#wiki-Help)</td><td>邮件列表和问题跟踪的链接</td>
   </tr>
 </table>
 
-Have a tip or project to share? Add it to the wiki! All you need is a free GitHub account.
+想要分享技巧和工程？添加到wiki吧！你只需要一个免费的GitHub账户就可以了。
 
-Have code you'd like to contribute? Great! See [[Code-Contributions]] to submit and include it in the Contiki tree.
+想要贡献代码？太好了！请参考[[Code-Contributions]]。
 
 ***
 <a name="Using">&nbsp;</a>
-Using Contiki
+使用Contiki
 =============
-Guides and tips on getting started, configuration and tuning.
+关于入门、配置的指导和技巧。
 
-Getting Started
+入门
 ---------------
-* [[Instant Contiki install scripts]]
-* [[Setup Contiki Toolchain in Ubuntu 13.04]]
-* [[Setup Contiki Toolchain in Arch Linux]]
-* [Iot in 5 days online Book](https://github.com/alignan/IPv6-WSN-book), Heavily based in Contiki with plenty of examples and how-to's
+* [[Instant contiki的安装脚本]]
+* [[在Ubuntu 13.04下设置contiki工具链]]
+* [[在Linux架构下设置Contiki工具链]]
+* [Iot in 5 days online Book](https://github.com/alignan/IPv6-WSN-book), 完全基于Contiki系统，且带有大量例程
 
-Building
+编译
 --------
 * [[Contiki-Build-System]]
 * [[Reducing Contiki OS firmware size]]
 * [[Creating "out-of-tree" project, apps, and targets using Git Submodules|Out of Tree Development]]
 
-Simulation
+仿真
 ----------
 * [[An Introduction to Cooja]]
 * [[Using Cooja Test Scripts to Automate Simulations]]
 
-Other
+其它
 ----
 * [[File systems]] - how to use the CFS APIs and Coffee FS configuration parameters
 * [[Coffee filesystem example]] - walkthrough of using Coffee FS
@@ -94,7 +94,7 @@ Details on Contiki's organization and subsystems.
 
 * [[Processes]]
 * [[Timers]]
-* [[Callback timer]]
+* [[回调定时器（Callback timer）]]
 * [[Memory allocation]]
 * [[Input and output]]
 * [[Libraries]]
