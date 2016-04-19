@@ -92,15 +92,15 @@ Internals
 =========
 Details on Contiki's organization and subsystems.
 
-* [[Processes]]
-* [[Timers]]
-* [[回调定时器（Callback timer）]]
-* [[Memory allocation]]
-* [[Input and output]]
-* [[Libraries]]
-* [[File systems]]
-* [[The dynamic loader]]
-* [[Multithreading]]
+* [[Processes]]（进程）
+* [[Timers]]（定时器）
+* [[Callback timer]]（回调定时器）
+* [[Memory allocation]]（内存分配）
+* [[Input and output]]（输入输出）
+* [[Libraries]]（库）
+* [[File systems]]（文件系统）
+* [[The dynamic loader]]（动态加载器）
+* [[Multithreading]]（多线程）
 * [[RPL modes]]
 
 Duty Cycling
