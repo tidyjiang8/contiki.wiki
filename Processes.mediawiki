@@ -30,30 +30,9 @@ Contiki的进程由两部分组成：进程控制块和进程线程。进程控�
  };
 ```
 
-进程控制块是轻量级的，它只需要几个字节的内存。进程控制块的结构体如上面所示。该结构体中任何字段都不能被直接访问。
-A process control block is lightweight in that it requires only a
-couple of bytes of memory. The structure of the process control block
-is shown above. None of the
-fields in this structure should be accessed directly. Only the process
-management functions should access them. The structure is shown here
-only to demonstrate how lightweight the process control block is. The
-first field in the process control block, <tt>next</tt>, points to the
-next process control block in the linked list of active processes. The
-<tt>name</tt> field points to the textual name of the process. The
-<tt>thread</tt> field, which is a function pointer, points to the process
-thread of the processes. The <tt>pt</tt> field holds the state of the
-protothread in the process thread. The <tt>state</tt> and <tt>needspoll</tt>
-fields are internal flags that keep the state of the process. The
-<tt>needspoll</tt> flag is set by the <tt>process_poll()</tt> function when the
-process is polled.
+进程控制块是轻量级的，它只需要几个字节的内存。进程控制块的结构体如上面所示。该结构体中任何成员都不能被直接访问。只有进程管理函数能够访问这些成员。我们在这里描述该结构仅仅是为了说明进程控制块是多么地轻量级。进程控制块的第一个成员, <tt>next</tt>,指向了进程链表中的下一个进程控制块。成员<tt>name</tt>指向了进程的文本类型的名字。成员<tt>thread</tt>是一个函数指针，指向了进程的线程。成员<tt>state</tt>和<tt>needspoll</tt>是内部标志，当进程被轮训时，通过函数<tt>process_poll()</tt>修改该标志。
 
-A process control block is not declared or defined directly, but
-through the <tt>PROCESS()</tt> macro. This macro takes two parameters: the
-variable name of the process control block, which is used when
-accessing the process, and a textual name of the process, which is
-used in debugging and when printing out lists of active processes to
-users. The definition of the process control block corresponding to
-the Hello World example is shown below.
+进程控制块不是直接定义和申明的，而是通过宏<tt>PROCESS()</tt>。该宏有两个参数：用于访问该进程的进程控制块变量名，用于调试和打印进程的进程文本名字。Hello World例程中进程控制看的定义如下：
 
 ''进程控制块的例子:''
 ```c
@@ -61,11 +40,9 @@ the Hello World example is shown below.
 ```
 
 === 进程线程 ===
-A process thread contains the code of the process. The process thread
-is a single protothread that is invoked from the process scheduler. An
-example process thread is shown below.
+进程线程包含进程的代码。进程线程是一个单一的protothread，由进程调度器调度。进程线程的例子如下。
 
-''An example process thread:''
+''进程线程的例子:''
 ```c
  PROCESS_THREAD(hello_world_process, ev, data)
  {
