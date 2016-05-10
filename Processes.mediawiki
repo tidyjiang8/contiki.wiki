@@ -1,48 +1,23 @@
 <!-- Process Management -->
 [[files/Execution-contexts.png]]
 
-Code in Contiki runs in either of two execution contexts: cooperative or preemptive. Cooperative code runs sequentially with respect to other cooperative code. Preemptive code temporarily stops the cooperative code. Contiki processes run in the cooperative context, whereas interrupts and real-time timers run in the preemptive context.
+Contiki中的代码可以运行在下列两种执行上下文之一：合作式或者抢占式。合作式代码按顺序运行，抢占式代码可以暂停正在运行的合作式代码。Contiki中的进程运行在合作式上下文中，而中断和实时定时器运行在抢占式上下文中。
 
-All Contiki programs are processes. A process is a piece of code that
-is executed regularly by the Contiki system. Processes in Contiki are
-typically started when the system boots, or when a module that
-contains a process is loaded into the system. Processes run when
-something happens, such as a timer firing or an external event
-occurring.
+所有的Contiki程序都被叫做进程。一个进程是Contiki系统中被常规执行的一个代码片段。当系统启动时，或者一个包含进程的模块被加载到系统中时，进程开始运行。当一些事发生时，进程会运行，比如一个定时器到期了，或者有一个外部事件产生。
 
-Code in Contiki can run in one of two execution contexts: cooperative
-or preemptive. Code running in the cooperative execution context is
-run sequentially with respect to other code in the cooperative
-context. Cooperative code must run to completion before other
-cooperatively scheduled code can run. Preemptive code may stop the
-cooperative code at any time. When preemptive code stops the
-cooperative code, the cooperative code will not be resumed until the
-preemptive code has completed. The concept of Contiki's two scheduling
-contexts is illustrated above.
+Contiki中的代码可以运行在下列两种执行上下文之一：合作式或者抢占式。合作式代码按顺序运行。合作式代码一旦运行就要运行到完成，然后其它合作式代码才能被调度运行。抢占式代码可以在任何时刻暂停合作式代码。当抢占式代码暂停合作式代码后，合作式代码必须等到抢占式代码运行结束后才能再次恢复运行。Contiki中两种调度上下文的概念如上图所示。
 
-Processes always run in the cooperative context. The preemptive
-context is used by interrupt handlers in device drivers and by
-real-time tasks that have been scheduled for a specific deadline. We
-return to the real-time tasks when we discuss [[timers]].
+普通进程总是运行在合作式上下文中。实时任务和设备驱动中的中断处理程序可运行在抢占式上下文中。我们将在讨论定时器[[timers]]的时候再回到实时任务的主题上。
 
-== The Structure of a Process ==
+== 进程的结构 ==
 
-A Contiki process consists of two parts: a process control block and a
-process thread. The process control block, which is stored in RAM,
-contains run-time information about the process such as the name of
-the process, the state of the process, and a pointer to the process
-thread of the process. The process thread is the code of the process
-and is stored in ROM.
+Contiki的进程由两部分组成：进程控制块和进程线程。进程控制块存储在内存中，它包含进程运行时的信息，比如进程名、进程状态、指向进程线程的指针。进程线程是存储在ROM中的一个代码块。
 
-=== The Process Control Block ===
+=== 进程控制块PCB ===
 
-The process control block contains information about each process,
-such as the state of the process, a pointer to the process' thread,
-and the textual name of the process. The process control block is only
-used internally by the kernel and is never directly accessed by
-processes.
+进程控制块包含每个进程的信息，比如进程状态、指向进程的线程的指针，进程的文本名称。进程控制块只在内核内部使用，不能被进程直接访问。
 
-''The internal structure of the process control block. None of the fields in the process control block should be directly accessed by user code:''
+''进程控制块的内部结构体。用户代码不能直接访问进程控制块的任何成员。''
 ```c
  struct process {
    struct process *next;
@@ -55,6 +30,7 @@ processes.
  };
 ```
 
+进程控制块是轻量级的，它只需要几个字节的内存。进程控制块的结构体如上面所示。该结构体中任何字段都不能被直接访问。
 A process control block is lightweight in that it requires only a
 couple of bytes of memory. The structure of the process control block
 is shown above. None of the
@@ -79,12 +55,12 @@ used in debugging and when printing out lists of active processes to
 users. The definition of the process control block corresponding to
 the Hello World example is shown below.
 
-''An example process control block:''
+''进程控制块的例子:''
 ```c
  PROCESS(hello_world_process, "Hello world process");
 ```
 
-=== The Process Thread ===
+=== 进程线程 ===
 A process thread contains the code of the process. The process thread
 is a single protothread that is invoked from the process scheduler. An
 example process thread is shown below.
@@ -144,7 +120,7 @@ macros, a set of protothread functions can be used.
  #define LC_END(c)    }
 ```
 
-== Protothreads in Processes ==
+== 进程中的Protothreads ==
 
 Contiki process implement their own version of protothreads, that
 allow processes to wait for incoming events. The protothread
@@ -164,7 +140,7 @@ PROCESS_WAIT_UNTIL(); // Wait for a given condition; may not yield the process.
 PROCESS_PAUSE(); // Temporarily yield the process.
 ```
 
-== Events ==
+== 事件 ==
 In Contiki, a process is run when it receives an event. There are two
 types of events: asynchronous events and synchronous events. 
 
@@ -176,7 +152,7 @@ When an asynchronous events is posted, the event is put on the kernel's event qu
 
 When a synchronous event is posted, the event is immediately delivered to the receiving process.
 
-=== Asynchronous Events ===
+=== 异步事件 ===
 
 Asynchronous events are delivered to the receiving process some time
 after they have been posted. Between their posting and their delivery,
@@ -202,7 +178,7 @@ function returns an error. If there is room for the event on the
 queue, the function inserts the event at the end of the event queue
 and returns.
 
-=== Synchronous Events ===
+=== 同步事件 ===
 
 Unlike asynchronous events, synchronous events are delivered directly
 when they are posted. Synchronous events can only be posted to a
@@ -216,7 +192,7 @@ has finished processing the event. The receiving process is, however,
 not informed whether the event was posted synchronously or
 asynchronously.
 
-=== Polling ===
+=== 轮询 ===
 
 A poll request is a special type of event. A process is polled by
 calling the function <tt>process_poll()</tt>. Calling this function on a
@@ -228,7 +204,7 @@ Polling is the way to make a process run from an interrupt. The
 <tt>process_poll()</tt> function is the only function in the process module
 that is safe to call from preemptive mode.
 
-=== Event Identifiers ===
+=== 事件标识符 ===
 
 Events are identified by an event identifier. The event identifier is
 an 8-bit number that is passed to the process that receives an
@@ -272,7 +248,7 @@ allocated event identifiers are stored in a variable, which the
 receiving process can use to match the event identifier
 with.
 
-== The Process Scheduler ==
+== 进程调度器 ==
 
 The purpose of the process scheduler is to invoke processes when it is
 their time to run. The process scheduler invokes process by calling
