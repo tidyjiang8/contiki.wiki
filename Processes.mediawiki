@@ -200,49 +200,23 @@ that is safe to call from preemptive mode.
 
 在Contiki内核发送事件通知将要退出的进程后，将从进程链表中删除该进程。
 
-=== 自动运行进程 ===
+=== 自启动进程 ===
 
-Contiki提供了一个机制，在系统启动时或者包含进程的模块被加载时自动运行进程。该机制由autostart模块实现。
-Contiki provides a mechanisms whereby processes can be automatically
-started either when the system is booted, or when a module that
-contains the processes is loaded. This mechanism is implemented by the
-autostart module. The purpose of the autostart mechanism is to provide
-a way that the developer of a module can inform the system about what
-active processes the module contains. The list is also used when
-killing processes as a module is to be unloaded from memory.
+Contiki提供了一个机制，在系统启动时，或者包含进程的模块被加载时，自动运行进程。该机制由自启动模块实现。该机制能够让模块开发者告知系统该模块中包含什么进程。当模块从内存中移除时，也能让系统做相应的处理。
 
-Autostarted processes are kept on a list, that is
-used by the autostart module to start the processes. The processes are
-started in the order they appear on the list.
+自启动进程保存在一个链表中，自启动模块利用该链表实现自动运行进程。进程启动的顺序与它在链表中的顺序一致。
 
-There are two ways in which processes are autostarted: during system
-boot-up or when a module is loaded. All processes that are to be
-started at system boot-up must be contained in a single, system-wide
-list. This list is supplied by the user, typically in one of the user
-modules that are compiled with the Contiki kernel. When the module is
-used as a loadable module, the same list is used to know what
-processes to start when the module is loaded.
+自启动进程有两种时机：系统启动时、模块被加载时。所有需要在系统启动时自启动的进程必须被包含在一个单一的、系统级的链表中。这个自启动链表由用户提供，且一般在一个用户模块中。当这个模块被用作可加载模块时，链表能够让系统知道模块被加载时需要运行什么进程。
 
-When a module is loaded, the module loader finds the list of autostart
-processes and starts these processes after the module has been loaded
-into executable memory. When the module is to be unloaded, the module
-loader uses the same process list to kill the processes that were
-started as part of the module loading process.
+当加载一个模块时，模块加载器将查找自启动进程链表，并在模块被加载到内存后启动链表中的进程。当模块将要被卸载时，模块加载器利用该链表杀死在模块加载是启动的进程。
 
-In Contiki, the autostart mechanism is the most common way through
-which user processes are started.
+在Contiki中，自启动机制是启动用户进程最常用的方式。
 
 == 一个进程的例子 ==
 
-To make the discussion about how processes work concrete, we now turn
-to an example of two processes. This example not only shows how the
-code that implements a process looks like, but also the different
-steps in the lifetime of a
-process. Below is a brief
-example of a "Hello, world"-style program, but this example is a
-little more elaborate. 
+为了更具体地讨论进程的工作过程，现在我们转到一个由两个进程的例子中来。该例程不仅展示了进程代码看上去的样子，还展示了进程生命周期的哥哥步骤。下面是一个简短的“Hello，World”风格的程序，但是这个例子更精细。
 
-''An example process that receives events and prints out their number:''
+''一个接收事件并打印其数字的进程的例子：''
 ```c
  #include "contiki.h"
  
@@ -262,68 +236,23 @@ little more elaborate.
  }
 ```
 
-The code shown above
-is a complete example of a Contiki process. The process is declared,
-defined, and is automatically started with the autostart feature. We
-go through the example line by line.
+上面的代码是一个Contiki进程的完整例子。该进程被申明、定义、自动运行。我们将逐行分析这个例子。
 
-At line 1, we include the Contiki header files. The contiki.h file
-will include all the headers necessary for the basic Contiki functions
-to work. At line 3, we define the process control block. The process
-control definition defines both the variable name of the process
-control block, which in this case is <tt>example_process</tt>, and the
-textual, human-readable name of the process, which in this case is
-''Example process''.
+在第1行，我们包含了Contiki头文件。contiki.h中包含了实现Contiki基本函数所需的所有头文件。在第3行，我们定义了进程控制块。进程控制块定义了进程控制块的名字<tt>example_process</tt>和文本的、人类可读的进程名字''Example process''。
 
-After defining the process control block, we can use the variable name
-in other expressions. At line 4, the <tt>AUTOSTART_PROCESSES()</tt>
-declaration tells Contiki that the <tt>example_process</tt> is to be
-automatically started when Contiki boots, or, if this module is
-compiled as a loadable module, when the module is loaded. The
-autostart list consists of pointers to process control blocks, so we
-take the address of <tt>example_process</tt> by prefixing it with an
-ampersand.
+在定义进程控制块后，我们可以在其它表达式中使用该变量名。在第4行， 语句<tt>AUTOSTART_PROCESSES()</tt>告诉Contiki在系统启动时（或者如果这个模块被编译为可加载模块的情况下被加载时）自动启动进程<tt>example_process</tt>。自启动链表由指向进程控制块的指针组成，所以我们需要在<tt>example_process</tt>前面加&符号取其地址。
 
-At line 6, we begin the definition of the process' thread. This
-includes the variable name of the process, <tt>example_process</tt>, and
-the names of the event passing variables <tt>ev</tt> and <tt>data</tt>. The
-event passing variables are used when the process receives events, as
-we describe below.
+在第6行，我们开始定义进程线程。它包含了进程的变量名<tt>example_process</tt>和传递事件的变量<tt>ev</tt>以及数据<tt>data</tt>。
 
-At line 8, we begin the process with the <tt>PROCESS_BEGIN()</tt>
-declaration. This declaration marks start of code belonging to the process thread. Code that is placed above this declaration
-will be (re)executed each time the process is scheduled to run. Code placed below
-the declaration will be executed based on the actual process thread control flow. In most cases, you don't need to place any code above <tt>PROCESS_BEGIN()</tt>.
+在第8行，我们使用<tt>PROCESS_BEGIN()</tt>定义一个进程的开始。该定义标志着进程线程的开始。在进程每次被调度运行的时候，该申明语句上面的代码都会运行（或者重新运行）。该申明语句下面的代码根据实际进程线程控制流执行。在大多数情形下，你不需要在<tt>PROCESS_BEGIN()</tt>之上放任何代码。
 
-At line 10, we start the main loop of the process. As we have
-previously said, Contiki processes cannot start loops that never end,
-but in this case we are safe to do this because we wait for events
-below. When a Contiki process waits for events, it returns control to
-the Contiki kernel. The Contiki kernel will service other processes
-while this process is waiting.
+在第10行，我们开始进程的主循环。正如我们之前所说的，Contiki进程不能包含永不结束的死循环。但是在这种情形下，我们的代码是安全的，因为进程将会等待时间。当一个Contiki进程在等待事件时，它会将控制权返回给Contiki内核。在该进程等待期间，内核将会为其它进程提供服务。
 
-The process waits for events at line 11. The <tt>PROCESS_WAIT_EVENT()</tt>
-statement will return control to the Contiki kernel, and wait for the
-kernel to deliver an event to this process. When the Contiki kernel
-delivers an event to the process, the code that follows the
-<tt>PROCESS_WAIT_EVENT()</tt> is executed. After the process wakes up, the
-<tt>printf()</tt> statement at line 12 is executed. This line simply prints
-out the event number of the event that the process received. The event
-number is contained in the <tt>ev</tt> variable. If a pointer was passed
-along with the event, this pointer is available in the <tt>data</tt>
-variable. In this example, however, we disregard any such pointer.
+在第11行，进程等待事件的发生。表达式<tt>PROCESS_WAIT_EVENT()</tt>将返回控制权给Contiki内核，并等待内核传递事件到该进程。当Contiki内核传递事件给该进程后，<tt>PROCESS_WAIT_EVENT()</tt>后面的代码将被执行。在进程被唤醒后，将执行第12行的语句<tt>printf()</tt>。这一行只是打印进程接收到的事件编号。如果同时传如了一个指针，该指针变量就是<tt>data</tt>。不过，在本例中，我们忽略了这个指针。
 
-The <tt>PROCESS_END()</tt> statement at line 15 marks the end of the
-process. Every Contiki process must have a <tt>PROCESS_BEGIN()</tt> and a
-<tt>PROCESS_END()</tt> statement. When the execution reaches the
-<tt>PROCESS_END()</tt> statement, the process will end and will be removed
-from the kernel's active list. In this case, however, the
-<tt>PROCESS_END()</tt> statement will never be reached, because of the
-never-ending loop between lines 10 and 13. Instead, this process will
-continue to run either until the system is switched off, or until
-another process kills it via <tt>process_exit()</tt>.
+第15行的语句<tt>PROCESS_END()</tt>标识进程的结束。每个Contiki进程必须包含<tt>PROCESS_BEGIN()</tt>和<tt>PROCESS_END()</tt>。当执行到<tt>PROCESS_END()</tt>时，该进程就结束了，并从内核中的进程链表中移除。不过，在本例中，因为第10行和第13行之间存在死循环，永远不会执行到<tt>PROCESS_END()</tt>。只有系统被关掉、或者该进程被<tt>process_exit()</tt>杀死的时候才会停止运行。
 
-''A function that starts a process and sends it events:''
+''一个启动进程并发送事件的函数：''
 ```c
  static char msg[] = "Data";
  
@@ -352,27 +281,12 @@ another process kills it via <tt>process_exit()</tt>.
  }
 ```
 
-Interaction between two processes is done with events. The example
-above shows an example of a function that starts a process and sends
-it a synchronous event, an asynchronous event, and a poll.
+两个进程间通过事件完成交互。上面例子中的函数启动了一个进程，并向它发送了一个同步事件和轮询请求。
 
 == 总结 ==
 
-Processes are the primary way applications are run in
-Contiki. Processes consist of a process control block and a process
-thread. The process control block contains run-time information about
-the process and the process thread contains the code of the
-process. The process thread is implemented as a protothread, which is
-a lightweight thread specifically designed for memory-constrained
-systems.
+进程是Contiki中应用程序运行的基本方法。进程由进程控制块和进程线程组成。进程控制块包含进程运行的实时信息，进程线程包含进程实际执行的代码。protothread是为内存受限系统设计的轻量级线程。
 
-In Contiki, code run in either of two execution contexts: cooperative,
-in which code never preempts other code, and preemptive, which
-preempts the execution of the cooperative code and returns control
-when the preemptive code is finished. Processes always run in
-cooperative mode, where as interrupts run in preemptive mode. The only
-process control function that can be called from preemptive mode is
-<tt>process_poll()</tt>.
+在Contiki中，代码有两种执行上下文：共享式（代码用于不会抢占其它代码）和抢占式（抢占共享式代码并在执行完后返回控制权）。普通进程总是运行在共享式上下文，中断运行在抢占式上下文。唯一可以被抢占式模式调用的进程控制函数是<tt>process_poll()</tt>。
 
-Processes communicate with each other by posting events to each
-other. Events are also posted when a process starts and exits.
+进程通过发送事件实现与其它进程通信。当一个进程开始和介绍时都会接收到事件。
