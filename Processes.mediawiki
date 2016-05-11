@@ -127,10 +127,9 @@ PROCESS_PAUSE(); // Temporarily yield the process.
 
 === 同步事件 ===
 
-Unlike asynchronous events, synchronous events are delivered directly
-when they are posted. Synchronous events can only be posted to a
-specific processes.
+与异步事件不同的是，同步事件被发出后不经过事件队列,会被直接传递。同步事件只能被发出给一个特定进程。
 
+由于同步事件直接被传递，因此传递一个同步事件在功能上等同于一个函数调用：
 Because synchronous events are delivered immediately, posting a
 synchronous event is functionally equivalent to a function call: the
 process to which the event is delivered is directly invoked, and the
