@@ -164,52 +164,29 @@ that is safe to call from preemptive mode.
 这些事件标识符作用如下：
 
 ; PROCESS_EVENT_NONE : 该事件标识符没有被使用。
-; PROCESS_EVENT_INIT : 当新进程被初始化时，该事件被发送到新进程。
-; PROCESS_EVENT_POLL : This event is sent to a process that is being polled.
-; PROCESS_EVENT_EXIT : This event is sent to a process that is being killed by the kernel. The process may choose to clean up any allocated resources, as the process will not be invoked again after receiving this event.
-; PROCESS_EVENT_CONTINUE : This event is sent by the kernel to a process that is waiting in a <tt>PROCESS_YIELD()</tt> statement.
-; PROCESS_EVENT_MSG : This event is sent to a process that has received a communication message. It is typically used by the IP stack to inform a process that a message has arrived, but can also be used between processes as a generic event indicating that a message has arrived.
-; PROCESS_EVENT_EXITED : This event is sent to all processes when another process is about to exit. A pointer to the process control block of the process that is existing is sent along the event. When receiving this event, the receiving processes may clean up state that was allocated by the process that is about to exit.
-; PROCESS_EVENT_TIMER : This event is sent to a process when an event timer (etimer) has expired.
+; PROCESS_EVENT_INIT : 该事件被发送到一个正在初始化的新进程中。
+; PROCESS_EVENT_POLL : 该事件被发送到一个轮询进程中。
+; PROCESS_EVENT_EXIT : 该事件被发送到一个正在被内核杀死的进程中。进程接收到该事件后，因为可能不会被再次调用，因此它可以选择清空自己分派到的资源。
+; PROCESS_EVENT_CONTINUE : 该事件被内核发送到一个执行了<tt>PROCESS_YIELD()</tt>而正在等待的进程。
+; PROCESS_EVENT_MSG : 该事件被发送到一个已经接收到通信消息的进程。它一般被用于IP栈去通知进程有消息到来了，也可以用于两个进程间表示一个通用消息到来了。
+; PROCESS_EVENT_EXITED : 当一个进程将要退出时，该事件被发送到所有进程。发送事件的同时，还会发送一个指向正在退出的进程的进程控制块的指针。当接收到该事件时，接收进程将清除将要退出进程所分配的状态。
+; PROCESS_EVENT_TIMER : 该事件被发送都一个事件定时器etimer到期的进程。
 
-In addition to the statically allocated event numbers, processes can
-allocate event identifiers above 128 to be used between processes. The
-allocated event identifiers are stored in a variable, which the
-receiving process can use to match the event identifier
-with.
+除静态分配事件号之外，进程可以分配用于进程间的大于128的事件标识符。被分配的事件标识符被存储在一个变量中，接收进程可以使用该变量来匹配事件标识符。
 
 == 进程调度器 ==
 
-The purpose of the process scheduler is to invoke processes when it is
-their time to run. The process scheduler invokes process by calling
-the function that implements the process' thread. All process
-invocation in Contiki is done in response to an event being posted to
-a process, or a poll has being requested for the process, the process
-scheduler passes the event identifier to the process that is being
-invoked. With the event identifier, an opaque pointer is passed. The
-pointer is provided by the caller and may be set to NULL to indicate
-that no data is to be passed with the event. When a poll is requested
-for a process, no data can be passed.
+进程调度器的作用是调用进程。进程调度器通过调用实现进程线程的函数来调用进程。Contiki中的所有进程被设计为响应传递到进程中的事件，或者响应进程请求的轮询。进程调度器在调度进程的时候会将事件标识符和一个不透明指针传递到进程中。该指针由进程调用者提供，可以设置为NULL（该事件不需要传递数据）。当进程请求轮询时，不会传递数据。
 
-=== Starting Processes ===
+=== 开始进程 ===
 
-Processes are started with the <tt>process_start()</tt>. The purpose of this
-function is to set up the process control structure, place the process
-on the kernel's list of active processes, and to call the
-initialization code in the process thread. After <tt>process_start()</tt>
-has been called, the process is started.
+<tt>process_start()</tt>开始一个进程。该函数的目的是设置进程控制块，将进程加入到内核有效进程链表中，然后调用进程线程中的初始化代码。<tt>process_start()</tt>被调用后，该进程就开始运行了。
 
-The <tt>process_start()</tt> function first does a sanity check if the
-process that is to be started already exists on the list of active
-processes. If so, the process has already been started and the
-<tt>process_start()</tt> function returns.
+<tt>process_start()</tt>函数先做一个明智的检查，检查是否该进程已经存在进程链表中。如果是，表明该进程已经被运行了，<tt>process_start()</tt>函数直接返回。
 
-After making sure that the process is not already started, the process
-is put on the list of active processes and the process control block
-is set up. The state of the process is set to
-<tt>PROCESS_STATE_RUNNING</tt> and the process' protothread is
-initialized with <tt>PT_INIT()</tt>.
+在确认该进程没有开始运行后，内核将该进程加入到链表中，并设置进程控制块。进程的状态被设置为<tt>PROCESS_STATE_RUNNING</tt>，进程的线程被<tt>PT_INIT()</tt>初始化。
 
+最后，内核为系统发送一个同步事件<tt>PROCESS_EVENT_INIT</tt>。
 Finally, the process is sent a synchronous event,
 <tt>PROCESS_EVENT_INIT</tt>. An opaque pointer is provided together
 with the event. This pointer is passed from the process that invoked
@@ -223,7 +200,7 @@ of its process thread. Normally, this part of the process thread
 contains initialization code that is to be run once when the process
 starts.
 
-=== Exiting and Killing Processes ===
+=== 退出进程和杀死进程 ===
 
 Processes exit in either of two ways. Either the process itself exits,
 or it is killed by another process. Processes exit either by calling
@@ -251,8 +228,9 @@ After the Contiki kernel has sent the events informing the processes
 about the process that is about to exit, the process is removed from
 the list of active processes.
 
-=== Autostarting Processes ===
+=== 自动运行进程 ===
 
+Contiki提供了一个机制，在系统启动时或者包含进程的模块被加载时自动运行进程。该机制由autostart模块实现。
 Contiki provides a mechanisms whereby processes can be automatically
 started either when the system is booted, or when a module that
 contains the processes is loaded. This mechanism is implemented by the
@@ -282,7 +260,7 @@ started as part of the module loading process.
 In Contiki, the autostart mechanism is the most common way through
 which user processes are started.
 
-== An Example Process ==
+== 一个进程的例子 ==
 
 To make the discussion about how processes work concrete, we now turn
 to an example of two processes. This example not only shows how the
@@ -406,7 +384,7 @@ Interaction between two processes is done with events. The example
 above shows an example of a function that starts a process and sends
 it a synchronous event, an asynchronous event, and a poll.
 
-== Conclusions ==
+== 总结 ==
 
 Processes are the primary way applications are run in
 Contiki. Processes consist of a process control block and a process
