@@ -56,23 +56,13 @@ Contiki的进程由两部分组成：进程控制块和进程线程。进程控�
 
 == Protothreads ==
 
-A protothread is a way to structure code in a way that allows the
-system to run other activities when the code is waiting for something
-to happen. The concept of protothreads
-was developed within the context of Contiki, but the concept is
-not Contiki-specific and protothreads are used in many other systems
-as well.
+当在等待某个事件发生时，protothread允许系统运行其它活动。protothread的概念是在开发Contiki的过程中提出来的，但是这个概念不是与Contiki绑定在一起的。protothread也可以很好地运行在许多其它的系统中。
 
-Protothread provides a way for C functions to work in a way that is
-similar to threads, without the memory overhead of threads. Reducing
-the memory overhead is important on the memory-constrained systems on
-which Contiki runs.
+Contiki运行在内存受限的系统之上，减小内存负载显得尤为重要。protothread提供了一种很好的方法，可以让C函数在没有传统线程内存负载的情况下，以类似线程的方式运行。
 
-A protothread is a regular C function. The function starts and ends
-with two special macros, <tt>PT_BEGIN()</tt> and <tt>PT_END()</tt>. Between these
-macros, a set of protothread functions can be used.
+protothread可以看做是一个常规C函数。该函数的使用两个特殊的宏作为开始和结束：<tt>PT_BEGIN()</tt>和<tt>PT_END()</tt>。在这两个宏之间，你可以使用一系列的protothread函数。
 
-''C preprocessor implementation of the main protothread operations:''
+''C预处理器实现了protothread的主要操作：''
 ```c
  struct pt { lc_t lc };
  #define PT_WAITING 0
@@ -88,7 +78,7 @@ macros, a set of protothread functions can be used.
  #define PT_EXIT(pt)          return PT_EXITED
 ```
 
-''Local continuations implemented with the C switch statement:''
+''通过C语言switch语句实现了Local continuations:''
 ```c
  typedef unsigned short lc_t;
  #define LC_INIT(c)   c = 0
@@ -99,13 +89,9 @@ macros, a set of protothread functions can be used.
 
 == 进程中的Protothreads ==
 
-Contiki process implement their own version of protothreads, that
-allow processes to wait for incoming events. The protothread
-statements used in Contiki processes are therefore slightly different
-than the pure protothread statements as presented in the previous
-section.
+Contiki进程自身实现了一套protothread，它允许进程等待即将到来的事件。因此，Contiki进程中使用的protothread语句与上面章节介绍的纯protothread语句有微小的差异。
 
-''Process-specific protothread macros that are used in Contiki processes:''
+''Contiki进程中使用的进程相关的protothread宏：''
 ```c
 PROCESS_BEGIN(); // Declares the beginning of a process' protothread. 
 PROCESS_END(); // Declares the end of a process' protothread. 
@@ -118,42 +104,26 @@ PROCESS_PAUSE(); // Temporarily yield the process.
 ```
 
 == 事件 ==
-In Contiki, a process is run when it receives an event. There are two
-types of events: asynchronous events and synchronous events. 
+
+在Contiki中，当进程接收到一个事件后就会运行。Contiki中有两种事件：异步事件和同步事件。
 
 [[files/Async-event.png]]
 
-When an asynchronous events is posted, the event is put on the kernel's event queue and delivered to the receiving process at some later time.
+当一个异步事件被发出时，该事件被放到内核中的事件队列中，并在一段时间后被传递到接收进程中。
 
 [[files/Sync-event.png]]
 
-When a synchronous event is posted, the event is immediately delivered to the receiving process.
+当一个同步事件被发出是，该事件被立即传递到接收进程中。
 
 === 异步事件 ===
 
-Asynchronous events are delivered to the receiving process some time
-after they have been posted. Between their posting and their delivery,
-the asynchronous events are held on an event queue inside the Contiki
-kernel.
+异步事件在被发出一段时间后才能被传递到接收进程。在事件被发出后和被传递前的这段时间内，它被保存在Contiki内核的事件队列中。
 
-The events on the event queue are delivered to the receiving process
-by the kernel. The kernel loops through the event queue and delivers
-the events to the processes on the queue by invoking the processes.
+内核负责将事件队列中的事件传递到接收进程。内核循环遍历事件队列，通过调用进程将队列中的事件传递到进程中。
 
-The receiver of an asynchronous event can either be a specific
-process, or all running processes. When the receiver is a specific
-process, the kernel invokes this process to deliver the event. When
-the receiver of an event is set to be all processes in the system, the
-kernel sequentially delivers the same event to all processes, one
-after another.
+异步事件的接收者就可以是一个特殊进程，也可以是所有正在运行的通用进程。当接收者是一个特殊进程，内核就调用该进程并传递事件到该进程中。当事件接收者是系统中的所有通用进程，内核将一个接一个地顺序传递事件到所有的进程中。
 
-Asynchronous events are posted with the <tt>process_post()</tt>
-function. The internals of the <tt>process_post()</tt> function is
-simple. It first checks the size of the current event queue to
-determine if there is room for the event on the queue. If not, the
-function returns an error. If there is room for the event on the
-queue, the function inserts the event at the end of the event queue
-and returns.
+异步事件通过函数<tt>process_post()</tt>发出。<tt>process_post()</tt>的内部实现很简单，它先检查当前事件队列的大小，检查是否还有可以存放事件的空间，然后再做决定。如果没有足够的空间，该函数返回一个错误。如果有足够的空间，该函数将事件插入到事件队列的末尾，然后返回。
 
 === 同步事件 ===
 
