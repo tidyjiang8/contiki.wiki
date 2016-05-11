@@ -186,47 +186,19 @@ that is safe to call from preemptive mode.
 
 在确认该进程没有开始运行后，内核将该进程加入到链表中，并设置进程控制块。进程的状态被设置为<tt>PROCESS_STATE_RUNNING</tt>，进程的线程被<tt>PT_INIT()</tt>初始化。
 
-最后，内核为系统发送一个同步事件<tt>PROCESS_EVENT_INIT</tt>。
-Finally, the process is sent a synchronous event,
-<tt>PROCESS_EVENT_INIT</tt>. An opaque pointer is provided together
-with the event. This pointer is passed from the process that invoked
-<tt>process_start()</tt> and can be used as a way to transport information
-to the process that is to be started. Normally, however, this pointer
-is set to NULL.
+最后，内核为进程发送一个同步事件<tt>PROCESS_EVENT_INIT</tt>，且传递一个不透明指针给进程。该指针是由调用<tt>process_start()</tt>的进程传入的，用于传递给要运行的进程一些信息。不过，这个指针一般都设为NULL。
 
-As the process receives its first event, the
-<tt>PROCESS_EVENT_INIT</tt> event, the process executes the first part
-of its process thread. Normally, this part of the process thread
-contains initialization code that is to be run once when the process
-starts.
+当进程接收到它的第一个事件<tt>PROCESS_EVENT_INIT</tt>，进程将执行该进程线程的第一部分。通常，这部分包含进程开始时将运行的初始化代码。
 
 === 退出进程和杀死进程 ===
 
-Processes exit in either of two ways. Either the process itself exits,
-or it is killed by another process. Processes exit either by calling
-the <tt>PROCESS_EXIT()</tt> function or when the execution of the process
-thread reaches a <tt>PROCESS_END()</tt> statement. A process can be killed
-by another process by calling the <tt>process_exit()</tt> function.
+进程退出有两种方法：进程自动退出、被其它进程杀死。调用函数<tt>PROCESS_EXIT()或者当进程线程执行到<tt>PROCESS_END()</tt>语句时，进程将退出。进程可以调用函数<tt>process_exit()</tt>杀死另一个进程。
 
-When a process exits, regardless of it exits itself or if it is being
-killed by another process, the Contiki kernel send an event to all
-other processes to inform them of the process exiting. This can be
-used by other processes to free up any resource allocations made by
-the process that is exiting. For example, the uIP TCP/IP stack will
-close and remove any active network connections that the exiting
-process has. The event, <tt>PROCESS_EVENT_EXITED</tt>, is sent as a
-synchronous event to all active processes except for the one that is
-exiting.
+当一个进程退出（无论是主动退出还是被其它进程杀死而退出），Contiki内核会发送一个事件通知其它进程。这可以让其它进程释放退出进程所占有的资源。例如，uIP TCP/IP协议栈将关闭和移除所有退出进程拥有的网络连接。事件<tt>PROCESS_EVENT_EXITED</tt>将会被以同步事件的方式发送到其它所有进程。
 
-If a process is killed by another process, the process that is killed
-is also sent a synchronous event, <tt>PROCESS_EVENT_EXIT</tt>. This
-event informs the process that it is about to be killed and the
-process can take the opportunity to free up any resource allocations
-it has made, or inform other processes that it is about to exit.
+当一个进程被另一个进程杀死时，被杀的进程将会接收到同步事件<tt>PROCESS_EVENT_EXIT</tt>。该事件通知将要被杀死的进程和能够释放已分配资源的进程，或者其它将要退出的进程。
 
-After the Contiki kernel has sent the events informing the processes
-about the process that is about to exit, the process is removed from
-the list of active processes.
+在Contiki内核发送事件通知将要退出的进程后，将从进程链表中删除该进程。
 
 === 自动运行进程 ===
 
