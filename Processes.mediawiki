@@ -129,22 +129,12 @@ PROCESS_PAUSE(); // Temporarily yield the process.
 
 与异步事件不同的是，同步事件被发出后不经过事件队列,会被直接传递。同步事件只能被发出给一个特定进程。
 
-由于同步事件直接被传递，因此传递一个同步事件在功能上等同于一个函数调用：
-Because synchronous events are delivered immediately, posting a
-synchronous event is functionally equivalent to a function call: the
-process to which the event is delivered is directly invoked, and the
-process that posted the event is blocked until the receiving process
-has finished processing the event. The receiving process is, however,
-not informed whether the event was posted synchronously or
-asynchronously.
+由于同步事件直接被传递，因此传递一个同步事件在功能上等同于一个函数调用：接收进程被直接调用，发送进程在接收进程完成处理事件前一直处于阻塞状态。不过，接收进程不会被告诉所发出的事件是同步事件还是异步事件。
 
 === 轮询 ===
 
-A poll request is a special type of event. A process is polled by
-calling the function <tt>process_poll()</tt>. Calling this function on a
-process causes the process to be scheduled as quickly as
-possible. The process is passed a special event that informs the
-process that it has been polled.
+轮询请求是一个特殊的事件。进程可以通过调用函数<tt>process_poll()</tt>请求被轮询。进程请求轮询后，会尽可能快地被调用。当轮询到该进程时，会传递一个特殊的事件到进程中。
+
 
 Polling is the way to make a process run from an interrupt. The
 <tt>process_poll()</tt> function is the only function in the process module
@@ -152,20 +142,14 @@ that is safe to call from preemptive mode.
 
 === 事件标识符 ===
 
-Events are identified by an event identifier. The event identifier is
-an 8-bit number that is passed to the process that receives an
-event. The event identifier allows the receiving process to perform
-different actions depending on what type of event that was received.
+事件被事件标识符所标识。事件标识符是一个8比特的数组，会被传递到接收进程中。接收进程可以根据接收到的不同的事件标识符来做相应不同的处理。
 
-Event identifiers below 127 can be freely used within a user process,
-whereas event identifiers above 128 are intended to be used between
-different processes. Identifiers above 128 are managed by the kernel.
+事件标识符的范围是0~255。在127以下的事件标识符可以在一个用户进程中自由使用，在128以上的事件标识符只能在不同的进程间使用。在128以上的事件标识符被内核所管理。
 
-The first numbers over 128 are statically allocated by the kernel, to
-be used for a range of different purposes. The definition for these
-event identifiers are shown below.
+从128开始的数字被内核静态分配，用于实现不同的目的。这些标识符的定义如下。
 
-''Event identifiers reserved by the Contiki kernel:''
+
+''Contiki内核保留的事件标识符：''
 ```c
  #define PROCESS_EVENT_NONE            128
  #define PROCESS_EVENT_INIT            129
@@ -177,10 +161,10 @@ event identifiers are shown below.
  #define PROCESS_EVENT_TIMER           136
 ```
 
-These event identifiers are used as follows.
+这些事件标识符作用如下：
 
-; PROCESS_EVENT_NONE : This event identifier is not used.
-; PROCESS_EVENT_INIT : This event is sent to new processes when they are initiated.
+; PROCESS_EVENT_NONE : 该事件标识符没有被使用。
+; PROCESS_EVENT_INIT : 当新进程被初始化时，该事件被发送到新进程。
 ; PROCESS_EVENT_POLL : This event is sent to a process that is being polled.
 ; PROCESS_EVENT_EXIT : This event is sent to a process that is being killed by the kernel. The process may choose to clean up any allocated resources, as the process will not be invoked again after receiving this event.
 ; PROCESS_EVENT_CONTINUE : This event is sent by the kernel to a process that is waiting in a <tt>PROCESS_YIELD()</tt> statement.
